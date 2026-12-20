@@ -7,7 +7,7 @@ export const NAV_LINKS = [
 
 export const SOCIAL_LINKS = {
   github: "https://github.com/Ishan-Ekanayaka",
-  linkedin: "https://www.linkedin.com/in/ishan-ekanayaka", // ඔයාගේ ලින්ක් එක නිවැරදි කරගන්න
+  linkedin: "https://www.linkedin.com/in/ishan-ekanayaka", 
   email: "ishandilhara57@gmail.com",
   phone: "0768370886",
 };
