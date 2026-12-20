@@ -31,17 +31,29 @@ export default function Contact() {
   const ref = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Errors>({});
+  const [mailtoHref, setMailtoHref] = useState("");
 
   async function send(ev: React.FormEvent) {
     ev.preventDefault();
     const form = ref.current;
     if (!form) return;
     const data = new FormData(form);
+    const name = String(data.get("from_name") ?? "").trim();
+    const email = String(data.get("reply_to") ?? "").trim();
+    const subject = String(data.get("subject") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
+    const phone = String(data.get("contact_number") ?? "").trim();
+    setMailtoHref(
+      `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+        `From: ${name} <${email}>${phone ? `\nPhone: ${phone}` : ""}\n\n${message}`
+      )}`
+    );
     if (data.get("company")) return; // honeypot
     const found = validate(data);
     setErrors(found);
     if (Object.keys(found).length) {
       setState("idle");
+      setMailtoHref("");
       return;
     }
     if (!cfg.serviceId || !cfg.templateId || !cfg.publicKey) {
@@ -50,8 +62,11 @@ export default function Contact() {
     }
     setState("sending");
     try {
-      await emailjs.sendForm(cfg.serviceId, cfg.templateId, form, cfg.publicKey);
+      await emailjs.sendForm(cfg.serviceId, cfg.templateId, form, {
+        publicKey: cfg.publicKey,
+      });
       setState("sent");
+      setMailtoHref("");
       form.reset();
     } catch {
       setState("error");
@@ -120,7 +135,21 @@ export default function Contact() {
         </button>
         <p role="status" aria-live="polite" className={`text-sm ${state === "error" ? "text-red-500" : "text-signal"}`}>
           {state === "sent" && "Message sent. I'll reply soon."}
-          {state === "error" && `Couldn't send your message. Please email me directly at ${profile.email}.`}
+          {state === "error" && (
+            <>
+              Couldn&apos;t send through the form.{" "}
+              {mailtoHref ? (
+                <a href={mailtoHref} className="underline underline-offset-2">
+                  Open in your email app
+                </a>
+              ) : (
+                <a href={`mailto:${profile.email}`} className="underline underline-offset-2">
+                  Email me directly
+                </a>
+              )}
+              .
+            </>
+          )}
         </p>
       </form>
     </div>
