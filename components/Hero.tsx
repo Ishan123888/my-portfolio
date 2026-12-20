@@ -1,12 +1,29 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Briefcase, Download, Mail, MapPin } from "lucide-react";
+import { Briefcase, Download, Mail, MapPin, X } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./Icons";
 import { heroTags, profile } from "../data/portfolio";
 
 const iconBtn = "grid size-11 place-items-center rounded-full border border-line bg-panel text-ink transition-colors hover:border-signal hover:text-signal";
 
 export default function Hero() {
+  const [imageOpen, setImageOpen] = useState(false);
+
+  useEffect(() => {
+    if (!imageOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setImageOpen(false);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [imageOpen]);
+
   return (
     <section id="home" className="relative overflow-hidden border-b border-line/80">
       <div className="hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -62,7 +79,20 @@ export default function Hero() {
           </p>
         </div>
 
-        <div className="rise profile-stage relative order-1 mx-auto w-full max-w-[290px] md:order-2 md:max-w-[400px]" style={{ animationDelay: ".2s" }}>
+        <div
+          className="rise profile-stage relative order-1 mx-auto w-full max-w-[290px] cursor-zoom-in md:order-2 md:max-w-[400px]"
+          style={{ animationDelay: ".2s" }}
+          role="button"
+          tabIndex={0}
+          aria-label="Open a larger profile image"
+          onClick={() => setImageOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setImageOpen(true);
+            }
+          }}
+        >
           <div className="absolute right-0 top-10 z-10 grid-dots size-28 opacity-70" aria-hidden="true" />
           <div className="absolute bottom-20 left-0 size-24 rounded-full border border-signal/30 opacity-70" aria-hidden="true" />
           <div className="absolute inset-x-[8%] bottom-0 top-[3%] overflow-hidden rounded-[3rem] border border-signal/20 bg-transparent">
@@ -80,6 +110,28 @@ export default function Hero() {
             </div>
           </div>
         </div>
+      {imageOpen && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-[#020b12]/90 p-5 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded profile image"
+          onClick={() => setImageOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setImageOpen(false)}
+            aria-label="Close expanded profile image"
+            className="absolute right-5 top-5 grid size-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-signal hover:bg-signal hover:text-on-signal"
+          >
+            <X size={21} />
+          </button>
+          <div className="relative h-[min(82vh,760px)] w-[min(90vw,560px)] overflow-hidden rounded-3xl border border-signal/50 bg-panel shadow-[0_0_70px_rgba(25,230,178,.22)]" onClick={(event) => event.stopPropagation()}>
+            <Image src="/profile.png" alt="Portrait of Ishan Ekanayaka" fill sizes="(min-width: 768px) 560px, 90vw" className="object-cover object-top" priority />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06131d]/55 via-transparent to-transparent" />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

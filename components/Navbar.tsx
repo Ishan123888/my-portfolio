@@ -10,6 +10,7 @@ import { navLinks, profile } from "../data/portfolio";
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const [imageOpen, setImageOpen] = useState(false);
 
   useEffect(() => {
     const sections = navLinks.map((l) => document.getElementById(l.id)).filter((el): el is HTMLElement => !!el);
@@ -31,15 +32,32 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  useEffect(() => {
+    if (!imageOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setImageOpen(false);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [imageOpen]);
+
   return (
     <header className="nav-glow sticky top-0 z-50 border-b border-line bg-paper/75 backdrop-blur-xl">
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="#home" className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <span className="relative size-9 overflow-hidden rounded-full border border-signal/70 bg-panel shadow-[0_0_14px_rgba(25,230,178,.28)]" aria-hidden="true">
+        <div className="flex items-center gap-2.5 font-semibold tracking-tight">
+          <button
+            type="button"
+            onClick={() => setImageOpen(true)}
+            aria-label="Open a larger profile image"
+            className="relative size-9 cursor-zoom-in overflow-hidden rounded-full border border-signal/70 bg-panel shadow-[0_0_14px_rgba(25,230,178,.28)]"
+          >
             <Image src="/profile.png" alt="" fill sizes="36px" className="object-cover object-top" />
-          </span>
-          {profile.name}
-        </Link>
+          </button>
+          <Link href="#home">{profile.name}</Link>
+        </div>
         <div className="flex items-center gap-1 text-sm">
           {navLinks.map((l) => (
             <Link
@@ -77,6 +95,28 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+        </div>
+      )}
+      {imageOpen && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-[#020b12]/90 p-5 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded profile image"
+          onClick={() => setImageOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setImageOpen(false)}
+            aria-label="Close expanded profile image"
+            className="absolute right-5 top-5 grid size-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:border-signal hover:bg-signal hover:text-on-signal"
+          >
+            <X size={21} />
+          </button>
+          <div className="relative h-[min(82vh,760px)] w-[min(90vw,560px)] overflow-hidden rounded-3xl border border-signal/50 bg-panel shadow-[0_0_70px_rgba(25,230,178,.22)]" onClick={(event) => event.stopPropagation()}>
+            <Image src="/profile.png" alt="Portrait of Ishan Ekanayaka" fill sizes="(min-width: 768px) 560px, 90vw" className="object-cover object-top" priority />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06131d]/55 via-transparent to-transparent" />
+          </div>
         </div>
       )}
     </header>
